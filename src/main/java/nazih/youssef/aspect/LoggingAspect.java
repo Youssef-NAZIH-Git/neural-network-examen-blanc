@@ -14,7 +14,7 @@ import org.aspectj.lang.annotation.Pointcut;
 public class LoggingAspect {
     private static final Logger LOGGER = Logger.getLogger(LoggingAspect.class.getName());
 
-    @Pointcut("execution(* nazih.youssef..*(..)) && !within(nazih.youssef.aspect..*) && !cflow(execution(String *.toString()))")
+    @Pointcut("execution(* nazih.youssef..*(..)) && !within(nazih.youssef.aspect..*) && !within(nazih.youssef.security..*) && !cflow(execution(String *.toString()))")
     public void allMethods() {
     }
 

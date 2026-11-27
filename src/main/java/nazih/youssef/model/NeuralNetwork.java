@@ -7,6 +7,7 @@ import java.util.Random;
 
 import nazih.youssef.observer.Observable;
 import nazih.youssef.observer.Observer;
+import nazih.youssef.security.SecuredByAspect;
 
 public class NeuralNetwork implements Observable {
     private static final int EPOCHS = 200;
@@ -44,16 +45,19 @@ public class NeuralNetwork implements Observable {
         return this;
     }
 
+    @SecuredByAspect(roles = "ADMIN")
     public void train(double[][] inputs, double[][] targets) {
         checkTrainingData(inputs, targets);
         state.train(this, inputs, targets);
     }
 
+    @SecuredByAspect(roles = "ADMIN")
     public void fit(double[][] inputs, double[][] targets) {
         checkTrainingData(inputs, targets);
         state.fit(this, inputs, targets);
     }
 
+    @SecuredByAspect(roles = {"USER", "ADMIN"})
     public double[] predict(double[] input) {
         return state.predict(this, input);
     }

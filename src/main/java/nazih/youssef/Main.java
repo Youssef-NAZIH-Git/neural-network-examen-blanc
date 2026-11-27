@@ -19,6 +19,7 @@ import nazih.youssef.model.NeuralNetwork;
 import nazih.youssef.model.Neuron;
 import nazih.youssef.model.OutputLayer;
 import nazih.youssef.observer.Dashboard;
+import nazih.youssef.security.SecurityContext;
 
 public class Main {
     private static final double[] X = {1.0, 0.5, -1.0};
@@ -26,11 +27,51 @@ public class Main {
     private static final double[][] TARGETS = {{1, 0}, {0, 1}, {1, 0}, {0, 1}};
 
     public static void main(String[] args) {
-        strategyDemo();
-        adapterDemo();
-        stateDemo();
-        observerDemo();
-        decoratorDemo();
+        SecurityContext security = SecurityContext.getInstance();
+        security.authenticate("root", "1234");
+        try {
+            strategyDemo();
+            adapterDemo();
+            stateDemo();
+            observerDemo();
+            decoratorDemo();
+        } finally {
+            security.clear();
+        }
+        securityDemo();
+    }
+
+    private static void securityDemo() {
+        System.out.println("\n=== g : security ===");
+        SecurityContext security = SecurityContext.getInstance();
+
+        security.authenticate("root", "1234");
+        NeuralNetwork network = trainedNetwork();
+        System.out.println("root trained the network");
+
+        security.authenticate("user", "1234");
+        try {
+            show(network);
+            try {
+                network.train(INPUTS, TARGETS);
+            } catch (SecurityException e) {
+                System.out.println("user : " + e.getMessage());
+            }
+        } finally {
+            security.clear();
+        }
+
+        try {
+            network.predict(X);
+        } catch (SecurityException e) {
+            System.out.println("anonymous : " + e.getMessage());
+        }
+
+        try {
+            security.authenticate("user", "0000");
+        } catch (SecurityException e) {
+            System.out.println("wrong password : " + e.getMessage());
+        }
     }
 
     private static void strategyDemo() {
