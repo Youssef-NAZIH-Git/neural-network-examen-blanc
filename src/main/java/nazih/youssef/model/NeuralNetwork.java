@@ -104,6 +104,10 @@ public class NeuralNetwork {
             throw new IllegalStateException("the network needs an input and an output layer");
         if (inputs.length == 0 || inputs.length != targets.length)
             throw new IllegalArgumentException("inputs and targets must have the same non zero size");
+        for (int i = 0; i < inputs.length; i++) {
+            if (inputs[i].length != layers.getFirst().size() || targets[i].length != getLastLayer().size())
+                throw new IllegalArgumentException("sample " + i + " does not match the input or output layer size");
+        }
     }
 
     void setState(NetworkState state) {
