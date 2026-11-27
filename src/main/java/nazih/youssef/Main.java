@@ -10,6 +10,8 @@ import nazih.youssef.activation.legacy.LegacyActivationAdapter;
 import nazih.youssef.activation.legacy.LegacySoftsign;
 import nazih.youssef.activation.legacy.LegacyStep;
 import nazih.youssef.activation.legacy.LegacyStepAdapter;
+import nazih.youssef.decorator.ClippingDecorator;
+import nazih.youssef.decorator.ScalingDecorator;
 import nazih.youssef.model.HiddenLayer;
 import nazih.youssef.model.InputLayer;
 import nazih.youssef.model.Layer;
@@ -28,6 +30,7 @@ public class Main {
         adapterDemo();
         stateDemo();
         observerDemo();
+        decoratorDemo();
     }
 
     private static void strategyDemo() {
@@ -107,17 +110,40 @@ public class Main {
         dashboard.printStats();
     }
 
+    private static void decoratorDemo() {
+        System.out.println("\n=== e : decorator ===");
+        Layer hidden = new HiddenLayer(5, new Sigmoid());
+        show(trained(buildNetwork(hidden, new OutputLayer(2, new Sigmoid()))));
+
+        hidden = new ScalingDecorator(new HiddenLayer(5, new Sigmoid()), 2);
+        show(trained(buildNetwork(hidden, new OutputLayer(2, new Sigmoid()))));
+
+        hidden = new ClippingDecorator(new ScalingDecorator(new HiddenLayer(5, new Sigmoid()), 2), 0, 1);
+        show(trained(buildNetwork(hidden, new OutputLayer(2, new Sigmoid()))));
+
+        hidden = new ClippingDecorator(new ScalingDecorator(new HiddenLayer(5, new Sigmoid()), 2), 0, 1);
+        Layer output = new ClippingDecorator(new OutputLayer(2, new Sigmoid()), 0.1, 0.9);
+        show(trained(buildNetwork(hidden, output)));
+    }
+
     private static NeuralNetwork buildNetwork() {
+        return buildNetwork(new HiddenLayer(5, new Sigmoid()), new OutputLayer(2, new Sigmoid()));
+    }
+
+    private static NeuralNetwork buildNetwork(Layer hidden, Layer output) {
         return new NeuralNetwork(42)
                 .addLayer(new InputLayer(3))
-                .addLayer(new HiddenLayer(5, new Sigmoid()))
-                .addLayer(new OutputLayer(2, new Sigmoid()));
+                .addLayer(hidden)
+                .addLayer(output);
+    }
+
+    private static NeuralNetwork trained(NeuralNetwork network) {
+        network.train(INPUTS, TARGETS);
+        return network;
     }
 
     private static NeuralNetwork trainedNetwork() {
-        NeuralNetwork network = buildNetwork();
-        network.train(INPUTS, TARGETS);
-        return network;
+        return trained(buildNetwork());
     }
 
     private static void show(NeuralNetwork network) {

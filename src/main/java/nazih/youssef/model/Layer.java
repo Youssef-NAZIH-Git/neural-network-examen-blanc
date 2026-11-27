@@ -8,16 +8,25 @@ import java.util.stream.Collectors;
 import nazih.youssef.activation.ActivationFunction;
 
 public abstract class Layer {
-    protected final List<Neuron> neurons = new ArrayList<>();
+    protected final List<Neuron> neurons;
 
     protected Layer(int size, ActivationFunction activation) {
         if (size <= 0)
             throw new IllegalArgumentException("a layer needs at least one neuron");
+        neurons = new ArrayList<>();
         for (int i = 0; i < size; i++)
             neurons.add(new Neuron("?" + (i + 1), activation));
     }
 
+    protected Layer(Layer layer) {
+        neurons = layer.neurons;
+    }
+
     public abstract String getType();
+
+    public Layer getBase() {
+        return this;
+    }
 
     public void propagate() {
         double[] sums = neurons.stream().mapToDouble(Neuron::weightedSum).toArray();

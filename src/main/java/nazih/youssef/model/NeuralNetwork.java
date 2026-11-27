@@ -32,9 +32,9 @@ public class NeuralNetwork implements Observable {
 
     public NeuralNetwork addLayer(Layer layer) {
         boolean first = layers.isEmpty();
-        if (first != (layer instanceof InputLayer))
+        if (first != (layer.getBase() instanceof InputLayer))
             throw new IllegalArgumentException("the input layer must be the first and only the first layer");
-        if (!first && getLastLayer() instanceof OutputLayer)
+        if (!first && getLastLayer().getBase() instanceof OutputLayer)
             throw new IllegalStateException("no layer can be added after the output layer");
 
         layer.setIndex(layers.size());
@@ -59,7 +59,7 @@ public class NeuralNetwork implements Observable {
     }
 
     double[] forward(double[] input) {
-        ((InputLayer) layers.getFirst()).setInputs(input);
+        ((InputLayer) layers.getFirst().getBase()).setInputs(input);
         for (Layer layer : layers)
             layer.propagate();
         return getLastLayer().getOutputs();
@@ -104,7 +104,7 @@ public class NeuralNetwork implements Observable {
     }
 
     private void checkTrainingData(double[][] inputs, double[][] targets) {
-        if (layers.size() < 2 || !(getLastLayer() instanceof OutputLayer))
+        if (layers.size() < 2 || !(getLastLayer().getBase() instanceof OutputLayer))
             throw new IllegalStateException("the network needs an input and an output layer");
         if (inputs.length == 0 || inputs.length != targets.length)
             throw new IllegalArgumentException("inputs and targets must have the same non zero size");
