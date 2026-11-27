@@ -16,6 +16,7 @@ import nazih.youssef.model.Layer;
 import nazih.youssef.model.NeuralNetwork;
 import nazih.youssef.model.Neuron;
 import nazih.youssef.model.OutputLayer;
+import nazih.youssef.observer.Dashboard;
 
 public class Main {
     private static final double[] X = {1.0, 0.5, -1.0};
@@ -26,6 +27,7 @@ public class Main {
         strategyDemo();
         adapterDemo();
         stateDemo();
+        observerDemo();
     }
 
     private static void strategyDemo() {
@@ -89,6 +91,20 @@ public class Main {
         } catch (IllegalStateException e) {
             System.out.println("refused: " + e.getMessage());
         }
+    }
+
+    private static void observerDemo() {
+        System.out.println("\n=== d : observer ===");
+        NeuralNetwork network = buildNetwork();
+        Dashboard dashboard = new Dashboard();
+        network.subscribe(dashboard);
+        network.subscribe(source -> {
+            if (source instanceof NeuralNetwork n)
+                System.out.println("[lambda] network is now " + n.getStateName());
+        });
+
+        network.train(INPUTS, TARGETS);
+        dashboard.printStats();
     }
 
     private static NeuralNetwork buildNetwork() {

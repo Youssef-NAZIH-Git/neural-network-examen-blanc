@@ -5,11 +5,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-public class NeuralNetwork {
+import nazih.youssef.observer.Observable;
+import nazih.youssef.observer.Observer;
+
+public class NeuralNetwork implements Observable {
     private static final int EPOCHS = 200;
     private static final double STEP = 0.1;
 
     private final List<Layer> layers = new ArrayList<>();
+    private final List<Observer> observers = new ArrayList<>();
     private final Random random;
     private NetworkState state = new ConstructionState();
     private double loss = Double.NaN;
@@ -112,6 +116,23 @@ public class NeuralNetwork {
 
     void setState(NetworkState state) {
         this.state = state;
+        notifyObservers();
+    }
+
+    @Override
+    public void subscribe(Observer observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void unsubscribe(Observer observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (Observer observer : observers)
+            observer.update(this);
     }
 
     public String getStateName() {
