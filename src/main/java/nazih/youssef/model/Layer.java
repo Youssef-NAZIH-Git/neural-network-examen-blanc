@@ -3,6 +3,7 @@ package nazih.youssef.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 import nazih.youssef.activation.ActivationFunction;
 
@@ -53,6 +54,10 @@ public abstract class Layer {
 
     @Override
     public String toString() {
-        return "%s(%d, %s)".formatted(getType(), size(), neurons.getFirst().getActivation().name());
+        String activations = neurons.stream()
+                .map(n -> n.getActivation().name())
+                .distinct()
+                .collect(Collectors.joining("/"));
+        return "%s(%d, %s)".formatted(getType(), size(), activations);
     }
 }
