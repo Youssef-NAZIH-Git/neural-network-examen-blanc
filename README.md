@@ -24,6 +24,8 @@ Les aspects sont tissés à la compilation par le plugin AspectJ (version 1.9.25
 
 ## Diagramme de classes
 
+![Diagramme de classes](diagram.png)
+
 - `NeuralNetwork` compose au moins 2 `Layer`. `Layer` compose des `Neuron` et se spécialise en `InputLayer`, `HiddenLayer` et `OutputLayer`.
 - Chaque `Neuron` a un biais, une `ActivationFunction` et des `Connection` entrantes et sortantes. Une `Connection` relie un neurone source à un neurone destination avec un poids entre 0 et 1.
 - `ActivationFunction` (<<Strategy>>) est réalisée par `Identity`, `Sigmoid`, `Tanh`, `ReLU`, `SoftMax` et par les deux adaptateurs de `LegacyActivation` (<<Adaptee>>).
