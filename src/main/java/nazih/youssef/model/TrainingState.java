@@ -1,4 +1,4 @@
-package nazih.youssef.state;
+package nazih.youssef.model;
 
 public class TrainingState implements NetworkState {
     @Override

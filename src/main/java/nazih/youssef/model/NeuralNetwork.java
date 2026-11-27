@@ -5,9 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import nazih.youssef.state.ConstructionState;
-import nazih.youssef.state.NetworkState;
-
 public class NeuralNetwork {
     private static final int EPOCHS = 200;
     private static final double STEP = 0.1;
@@ -57,14 +54,14 @@ public class NeuralNetwork {
         return state.predict(this, input);
     }
 
-    public double[] forward(double[] input) {
+    double[] forward(double[] input) {
         ((InputLayer) layers.getFirst()).setInputs(input);
         for (Layer layer : layers)
             layer.propagate();
         return getLastLayer().getOutputs();
     }
 
-    public void runTraining(double[][] inputs, double[][] targets) {
+    void runTraining(double[][] inputs, double[][] targets) {
         loss = computeLoss(inputs, targets);
         for (int epoch = 0; epoch < EPOCHS; epoch++) {
             for (Layer layer : layers.subList(1, layers.size())) {
@@ -109,7 +106,7 @@ public class NeuralNetwork {
             throw new IllegalArgumentException("inputs and targets must have the same non zero size");
     }
 
-    public void setState(NetworkState state) {
+    void setState(NetworkState state) {
         this.state = state;
     }
 

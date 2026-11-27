@@ -1,6 +1,4 @@
-package nazih.youssef.state;
-
-import nazih.youssef.model.NeuralNetwork;
+package nazih.youssef.model;
 
 public interface NetworkState {
     default void train(NeuralNetwork network, double[][] inputs, double[][] targets) {

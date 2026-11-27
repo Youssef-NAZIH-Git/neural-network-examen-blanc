@@ -1,6 +1,4 @@
-package nazih.youssef.state;
-
-import nazih.youssef.model.NeuralNetwork;
+package nazih.youssef.model;
 
 public class TrainedState implements NetworkState {
     @Override
