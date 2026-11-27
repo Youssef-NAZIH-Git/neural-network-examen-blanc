@@ -5,9 +5,17 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import nazih.youssef.state.ConstructionState;
+import nazih.youssef.state.NetworkState;
+
 public class NeuralNetwork {
+    private static final int EPOCHS = 200;
+    private static final double STEP = 0.1;
+
     private final List<Layer> layers = new ArrayList<>();
     private final Random random;
+    private NetworkState state = new ConstructionState();
+    private double loss = Double.NaN;
 
     public NeuralNetwork() {
         this(new Random());
@@ -35,14 +43,82 @@ public class NeuralNetwork {
         return this;
     }
 
-    public double[] predict(double[] input) {
-        if (layers.size() < 2 || !(getLastLayer() instanceof OutputLayer))
-            throw new IllegalStateException("the network needs an input and an output layer");
+    public void train(double[][] inputs, double[][] targets) {
+        checkTrainingData(inputs, targets);
+        state.train(this, inputs, targets);
+    }
 
+    public void fit(double[][] inputs, double[][] targets) {
+        checkTrainingData(inputs, targets);
+        state.fit(this, inputs, targets);
+    }
+
+    public double[] predict(double[] input) {
+        return state.predict(this, input);
+    }
+
+    public double[] forward(double[] input) {
         ((InputLayer) layers.getFirst()).setInputs(input);
         for (Layer layer : layers)
             layer.propagate();
         return getLastLayer().getOutputs();
+    }
+
+    public void runTraining(double[][] inputs, double[][] targets) {
+        loss = computeLoss(inputs, targets);
+        for (int epoch = 0; epoch < EPOCHS; epoch++) {
+            for (Layer layer : layers.subList(1, layers.size())) {
+                for (Neuron neuron : layer.getNeurons()) {
+                    for (Connection connection : neuron.getIncoming()) {
+                        double oldWeight = connection.getWeight();
+                        connection.setWeight(Math.clamp(oldWeight + random.nextGaussian() * STEP, 0, 1));
+                        if (!improves(inputs, targets))
+                            connection.setWeight(oldWeight);
+                    }
+                    double oldBias = neuron.getBias();
+                    neuron.setBias(oldBias + random.nextGaussian() * STEP);
+                    if (!improves(inputs, targets))
+                        neuron.setBias(oldBias);
+                }
+            }
+        }
+    }
+
+    private boolean improves(double[][] inputs, double[][] targets) {
+        double newLoss = computeLoss(inputs, targets);
+        if (newLoss >= loss)
+            return false;
+        loss = newLoss;
+        return true;
+    }
+
+    private double computeLoss(double[][] inputs, double[][] targets) {
+        double sum = 0;
+        for (int i = 0; i < inputs.length; i++) {
+            double[] output = forward(inputs[i]);
+            for (int j = 0; j < output.length; j++)
+                sum += Math.pow(output[j] - targets[i][j], 2);
+        }
+        return sum / inputs.length;
+    }
+
+    private void checkTrainingData(double[][] inputs, double[][] targets) {
+        if (layers.size() < 2 || !(getLastLayer() instanceof OutputLayer))
+            throw new IllegalStateException("the network needs an input and an output layer");
+        if (inputs.length == 0 || inputs.length != targets.length)
+            throw new IllegalArgumentException("inputs and targets must have the same non zero size");
+    }
+
+    public void setState(NetworkState state) {
+        this.state = state;
+    }
+
+    public String getStateName() {
+        return state.name();
+    }
+
+    public double getLoss() {
+        return loss;
     }
 
     public List<Layer> getLayers() {

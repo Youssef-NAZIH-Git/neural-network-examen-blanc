@@ -19,15 +19,18 @@ import nazih.youssef.model.OutputLayer;
 
 public class Main {
     private static final double[] X = {1.0, 0.5, -1.0};
+    private static final double[][] INPUTS = {{1, 0, 0}, {0, 0, 1}, {1, 0.5, 0}, {0, 0.5, 1}};
+    private static final double[][] TARGETS = {{1, 0}, {0, 1}, {1, 0}, {0, 1}};
 
     public static void main(String[] args) {
         strategyDemo();
         adapterDemo();
+        stateDemo();
     }
 
     private static void strategyDemo() {
         System.out.println("=== a : strategy ===");
-        NeuralNetwork network = buildNetwork();
+        NeuralNetwork network = trainedNetwork();
         Layer hidden = network.getLayers().get(1);
         Layer output = network.getLayers().get(2);
 
@@ -49,7 +52,7 @@ public class Main {
 
     private static void adapterDemo() {
         System.out.println("\n=== b : adapter ===");
-        NeuralNetwork network = buildNetwork();
+        NeuralNetwork network = trainedNetwork();
         Layer hidden = network.getLayers().get(1);
         network.getLayers().get(2).setActivation(new SoftMax());
         show(network);
@@ -64,11 +67,41 @@ public class Main {
         show(network);
     }
 
+    private static void stateDemo() {
+        System.out.println("\n=== c : state ===");
+        NeuralNetwork network = buildNetwork();
+        System.out.println("state: " + network.getStateName());
+
+        try {
+            network.predict(X);
+        } catch (IllegalStateException e) {
+            System.out.println("refused: " + e.getMessage());
+        }
+
+        network.fit(INPUTS, TARGETS);
+        System.out.println("state: " + network.getStateName() + ", loss = " + network.getLoss());
+        for (int i = 0; i < INPUTS.length; i++)
+            System.out.println(Arrays.toString(INPUTS[i]) + " -> " + Arrays.toString(network.predict(INPUTS[i]))
+                    + " expected " + Arrays.toString(TARGETS[i]));
+
+        try {
+            network.train(INPUTS, TARGETS);
+        } catch (IllegalStateException e) {
+            System.out.println("refused: " + e.getMessage());
+        }
+    }
+
     private static NeuralNetwork buildNetwork() {
         return new NeuralNetwork(42)
                 .addLayer(new InputLayer(3))
                 .addLayer(new HiddenLayer(5, new Sigmoid()))
                 .addLayer(new OutputLayer(2, new Sigmoid()));
+    }
+
+    private static NeuralNetwork trainedNetwork() {
+        NeuralNetwork network = buildNetwork();
+        network.train(INPUTS, TARGETS);
+        return network;
     }
 
     private static void show(NeuralNetwork network) {
