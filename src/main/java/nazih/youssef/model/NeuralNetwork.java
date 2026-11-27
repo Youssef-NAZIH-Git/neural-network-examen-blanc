@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Supplier;
 
+import nazih.youssef.activation.ActivationFunction;
 import nazih.youssef.observer.Observable;
 import nazih.youssef.observer.Observer;
 import nazih.youssef.security.SecuredByAspect;
@@ -165,5 +167,48 @@ public class NeuralNetwork implements Observable {
     @Override
     public String toString() {
         return "NeuralNetwork" + layers;
+    }
+
+    public static NetworkBuilder builder() {
+        return new NetworkBuilder();
+    }
+
+    public static class NetworkBuilder {
+        private final List<Supplier<Layer>> layers = new ArrayList<>();
+        private final List<Observer> observers = new ArrayList<>();
+        private Long seed;
+
+        public NetworkBuilder seed(long seed) {
+            this.seed = seed;
+            return this;
+        }
+
+        public NetworkBuilder input(int size) {
+            layers.add(() -> new InputLayer(size));
+            return this;
+        }
+
+        public NetworkBuilder hidden(int size, ActivationFunction activation) {
+            layers.add(() -> new HiddenLayer(size, activation));
+            return this;
+        }
+
+        public NetworkBuilder output(int size, ActivationFunction activation) {
+            layers.add(() -> new OutputLayer(size, activation));
+            return this;
+        }
+
+        public NetworkBuilder observer(Observer observer) {
+            observers.add(observer);
+            return this;
+        }
+
+        public NeuralNetwork build() {
+            NeuralNetwork network = seed == null ? new NeuralNetwork() : new NeuralNetwork(seed);
+            for (Supplier<Layer> layer : layers)
+                network.addLayer(layer.get());
+            observers.forEach(network::subscribe);
+            return network;
+        }
     }
 }

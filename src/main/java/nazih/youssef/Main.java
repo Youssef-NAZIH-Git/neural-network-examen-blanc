@@ -2,6 +2,7 @@ package nazih.youssef;
 
 import java.util.Arrays;
 
+import nazih.youssef.activation.ActivationFactory;
 import nazih.youssef.activation.ReLU;
 import nazih.youssef.activation.Sigmoid;
 import nazih.youssef.activation.SoftMax;
@@ -35,10 +36,31 @@ public class Main {
             stateDemo();
             observerDemo();
             decoratorDemo();
+            improvementsDemo();
         } finally {
             security.clear();
         }
         securityDemo();
+    }
+
+    private static void improvementsDemo() {
+        System.out.println("\n=== 4 : builder and factory ===");
+        Dashboard dashboard = new Dashboard();
+        NeuralNetwork network = NeuralNetwork.builder()
+                .seed(42)
+                .input(3)
+                .hidden(5, ActivationFactory.create("tanh"))
+                .output(2, ActivationFactory.create("softmax"))
+                .observer(dashboard)
+                .build();
+        network.train(INPUTS, TARGETS);
+        show(network);
+
+        try {
+            ActivationFactory.create("gelu");
+        } catch (IllegalArgumentException e) {
+            System.out.println("refused: " + e.getMessage());
+        }
     }
 
     private static void securityDemo() {
